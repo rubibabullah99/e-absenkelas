@@ -31,7 +31,18 @@ const HEADERS = {
     'Nama_Ayah',
     'No_Telepon_Ortu'
   ],
-  ABSENSI: ['ID_Sesi', 'Tanggal', 'Kelas', 'Kegiatan', 'Pertemuan_Ke', 'Jurnal', 'Data_Siswa_JSON', 'Updated_At']
+  ABSENSI: [
+    'ID_Sesi',
+    'Tanggal',
+    'Kelas',
+    'Kegiatan',
+    'Pertemuan_Ke',
+    'Jurnal',
+    'Data_Siswa_JSON',
+    'Updated_At',
+    'Mata_Pelajaran',
+    'Jam_Ke'
+  ]
 };
 
 const ADMIN_PIN_PROP_KEY = 'ADMIN_PIN';
@@ -444,7 +455,8 @@ function getInitialData(kodeAkses) {
       namaKepsek: '',
       nipKepsek: '',
       tempatTtd: '',
-      tanggalTtd: ''
+      tanggalTtd: '',
+      mapelListJson: ''
     };
     const chunkMap = {};
     for (let i = 1; i < configRows.length; i++) {
@@ -527,7 +539,9 @@ function getInitialData(kodeAkses) {
           pertemuan: String(absenRows[i][4] || ''),
           jurnal: String(absenRows[i][5] || ''),
           records: records,
-          updatedAt: String(absenRows[i][7] || '')
+          updatedAt: String(absenRows[i][7] || ''),
+          mapel: String(absenRows[i][8] || ''),
+          jamKe: String(absenRows[i][9] || '')
         });
       }
     }
@@ -616,7 +630,7 @@ function saveFullState(kodeAkses, payload) {
       siswaSheet.getRange(2, 1, siswaArr.length, HEADERS.SISWA.length).setNumberFormat('@').setValues(siswaArr);
     }
 
-    // 4. Simpan Data Absensi
+    // 4. Simpan Data Absensi (format teks @ agar Jam_Ke seperti "1-2" tidak berubah jadi tanggal)
     const absenSheet = ss.getSheetByName(SHEET_NAMES.ABSENSI);
     absenSheet.clearContents();
     absenSheet.getRange(1, 1, 1, HEADERS.ABSENSI.length).setNumberFormat('@').setValues([HEADERS.ABSENSI]).setFontWeight('bold');
@@ -628,7 +642,9 @@ function saveFullState(kodeAkses, payload) {
       String(a.pertemuan || ''),
       String(a.jurnal || ''),
       JSON.stringify(a.records || {}),
-      String(a.updatedAt || new Date().toISOString())
+      String(a.updatedAt || new Date().toISOString()),
+      String(a.mapel || ''),
+      String(a.jamKe || '')
     ]);
     if (absenArr.length > 0) {
       absenSheet.getRange(2, 1, absenArr.length, HEADERS.ABSENSI.length).setNumberFormat('@').setValues(absenArr);
@@ -657,7 +673,8 @@ function resetAllSpreadsheetData(kodeAkses) {
       namaKepsek: '',
       nipKepsek: '',
       tempatTtd: '',
-      tanggalTtd: ''
+      tanggalTtd: '',
+      mapelListJson: ''
     },
     kelasList: [],
     siswaList: [],

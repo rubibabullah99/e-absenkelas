@@ -20,21 +20,22 @@ Aplikasi ini mengadopsi penuh standar PRD dan arsitektur *E-Absen Mata Pelajaran
 - **Modul 01 — Identitas & Kop Sekolah:**
   - Upload 1 gambar kop sekolah wajib (kompresi otomatis + *chunking* > 45.000 karakter di `Konfigurasi`).
   - Input **Nama Kelas Binaan** (otomatis menyinkronkan kelas binaan guru kelas), **Tahun Ajaran**, **Semester**, **Nama Guru Kelas**, **NIP / NUPTK Guru Kelas**, **Nama Kepala Sekolah**, **NIP Kepala Sekolah**, **Kota/Tempat TTD**, dan **Tanggal TTD Laporan**.
-- **Modul 02 — Kelas Binaan & Identitas Siswa Lengkap:**
+- **Modul 02 — Kelas Binaan, Daftar Mata Pelajaran, & Identitas Siswa Lengkap:**
   - **2A. Pengaturan 1 Kelas Binaan:** Tambah/edit nama kelas binaan & keterangan wali kelas (1 kelas aktif).
-  - **2B. Identitas Siswa Lengkap (Full CRUD):**
+  - **2B. Daftar Mata Pelajaran Kelas Binaan:** Kelola daftar mata pelajaran harian yang diajarkan guru kelas agar dapat dipilih cepat saat absensi harian.
+  - **2C. Identitas Siswa Lengkap (Full CRUD):**
     - `Nama Lengkap`, `Jenis Kelamin (L/P)`, `NISN`, `NIS`, `Kelas` (otomatis terisi kelas binaan), `Tempat Lahir`, `Tanggal Lahir`, `Alamat`, `Nama Ibu`, `Nama Ayah`, dan `No. Telepon Ortu`.
     - Pencarian cepat berdasarkan nama, NISN, NIS, alamat, atau nama orang tua.
     - **Template .xlsx** (header lengkap, 0 baris dummy), **Import .xlsx**, **Download Siswa (.xlsx)**, dan **Download Siswa (.json)**.
 - **Modul 03 — Absensi Harian Kelas:**
-  - Input sesi berdasarkan **Tanggal Pertemuan** dan **Pertemuan Ke-** (tanpa **Jam Ke-**), serta Jurnal/Kegiatan Harian opsional.
+  - Input sesi berdasarkan **Tanggal Pertemuan**, **Mata Pelajaran**, **Jam Ke-**, dan **Pertemuan Ke-**, serta Jurnal/Kegiatan Harian opsional.
   - Tombol **Hadir Semua (H)**, tombol status cepat `H` / `S` / `I` / `A` per siswa, dan input **Keterangan** otomatis muncul saat memilih **Sakit (S)** atau **Izin (I)**.
-  - Riwayat pertemuan tersimpan untuk diedit atau dihapus kapan saja.
+  - Riwayat pertemuan tersimpan lengkap dengan info Mata Pelajaran & Jam Ke- untuk diedit atau dihapus kapan saja.
 - **Modul 04 — Rekap & Grafik:**
-  - Filter **Rekap Bulanan** (`YYYY-MM`) atau **Rekap Semesteran** (`Ganjil` Jul–Des / `Genap` Jan–Jun).
-  - KPI ringkasan (`H`, `S`, `I`, `A`, `% Hadir`), grafik batang & donat (Chart.js), tabel rekap dengan kolom tanggal-tanggal pertemuan aktual (`DD/MM`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S & I, dan **Export Excel (.xlsx)**.
+  - Filter **Rekap Bulanan** (`YYYY-MM`) atau **Rekap Semesteran** (`Ganjil` Jul–Des / `Genap` Jan–Jun), dilengkapi filter **Semua Mata Pelajaran / Per Mata Pelajaran**.
+  - KPI ringkasan (`H`, `S`, `I`, `A`, `% Hadir`), grafik batang & donat (Chart.js), tabel rekap dengan kolom tanggal-tanggal pertemuan aktual (`DD/MM`, `Pertemuan Ke-`, `Jam Ke-`, & `Mapel`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S & I, dan **Export Excel (.xlsx)** 3 sheet (`Rekap_Kehadiran`, `Daftar_Sesi_Harian`, `Keterangan_Sakit_Izin`).
 - **Modul 05 — Cetak Laporan A4 / F4:**
   - Preset kertas presisi: **A4 Portrait**, **A4 Landscape**, **F4 Portrait (215 × 330 mm)**, dan **F4 Landscape (330 × 215 mm)**.
-  - Opsi kolom pertemuan bulanan (`5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
-  - Kop sekolah 1 gambar, judul rekap, identitas kelas binaan & guru kelas, tabel rekap, lampiran keterangan S & I, serta tanda tangan **Kepala Sekolah** dan **Guru Kelas**.
+  - Filter periode & filter Mata Pelajaran serta opsi kolom pertemuan bulanan (`5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
+  - Kop sekolah 1 gambar, judul rekap, identitas kelas binaan, mata pelajaran, & guru kelas, tabel rekap, lampiran keterangan S & I, serta tanda tangan **Kepala Sekolah** dan **Guru Kelas**.
 - **Backup, Restore & Reset:** Ekspor/impor `.json` lengkap serta reset aman ke kondisi kosong (0).

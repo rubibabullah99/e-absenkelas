@@ -16,12 +16,13 @@ Gunakan skill ini saat membuat atau memodifikasi aplikasi **E-Absen Guru Kelas (
    - `Konfigurasi`: `['Kunci', 'Nilai']` (dengan chunking > 45.000 karakter untuk gambar kop base64).
    - `Master_Kelas`: `['ID_Kelas', 'Nama_Kelas', 'Keterangan']` (1 kelas binaan aktif).
    - `Master_Siswa`: `['ID_Siswa', 'Nama_Lengkap', 'Jenis_Kelamin', 'NISN', 'NIS', 'Kelas', 'Tempat_Lahir', 'Tanggal_Lahir', 'Alamat', 'Nama_Ibu', 'Nama_Ayah', 'No_Telepon_Ortu']` — wajib diformat teks `@` agar awalan `0` pada NISN, NIS, dan No. Telepon Ortu tidak hilang.
-   - `Data_Absensi`: `['ID_Sesi', 'Tanggal', 'Kelas', 'Kegiatan', 'Pertemuan_Ke', 'Jurnal', 'Data_Siswa_JSON', 'Updated_At']`.
-5. **Modul 2 — Identitas Siswa Lengkap & Download Data**:
+   - `Data_Absensi`: `['ID_Sesi', 'Tanggal', 'Kelas', 'Kegiatan', 'Pertemuan_Ke', 'Jurnal', 'Data_Siswa_JSON', 'Updated_At', 'Mata_Pelajaran', 'Jam_Ke']` — kolom baru diletakkan di paling kanan dan diformat teks `@` agar kompatibel penuh dengan database tenant lama dan nilai `Jam_Ke` seperti `1-2` tidak berubah menjadi tanggal.
+5. **Modul 2 — Kelas Binaan, Daftar Mapel, Identitas Siswa Lengkap & Download Data**:
+   - Menyediakan pengelolaan 1 Kelas Binaan & Daftar Mata Pelajaran Kelas Binaan (opsional/pilih cepat).
    - Menyediakan input & edit lengkap: Nama Lengkap, L/P, NISN, NIS, Kelas, Tempat Lahir, Tanggal Lahir, Alamat, Nama Ibu, Nama Ayah, dan No. Telepon Ortu.
    - Menyediakan tombol **Template .xlsx**, **Import .xlsx**, **Download Siswa (.xlsx)**, dan **Download Siswa (.json)**.
 6. **Navigasi Kiosk Grid & Kop Surat 1 Gambar Wajib**:
    - Beranda memakai kartu menu kotak-kotak (Kiosk Grid) dengan tombol **Menu Utama**.
    - Kop surat hanya menggunakan 1 unggahan gambar kop sekolah wajib (pengatur lebar 40%–100% & perataan Kiri/Tengah/Kanan), tanpa logo tambahan dan tanpa editor teks baris kop.
-7. **Sesi Absensi**: Hanya menggunakan **Tanggal Pertemuan** dan **Pertemuan Ke-** (tanpa **Jam Ke-**). Input **Keterangan** muncul otomatis hanya saat memilih **Sakit (S)** atau **Izin (I)**.
-8. **Rekap & Cetak A4/F4**: Menampilkan kolom tanggal pertemuan (`DD/MM`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S/I, grafik batang & donat, serta cetak **A4** dan **F4** (Portrait & Landscape).
+7. **Sesi Absensi Harian**: Menggunakan **Tanggal Pertemuan**, **Mata Pelajaran**, **Jam Ke-**, dan **Pertemuan Ke-**. Input **Keterangan** muncul otomatis hanya saat memilih **Sakit (S)** atau **Izin (I)**.
+8. **Rekap & Cetak A4/F4**: Mendukung filter Semua Mata Pelajaran maupun Per Mata Pelajaran, menampilkan kolom tanggal pertemuan (`DD/MM`, `Jam Ke-`, `Pertemuan Ke-`, & `Mapel`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S/I, grafik batang & donat, serta cetak **A4** dan **F4** (Portrait & Landscape).
