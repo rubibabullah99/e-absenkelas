@@ -1,0 +1,40 @@
+# PRD — E-Absen Guru Kelas (1 Guru 1 Kelas) — GAS Edition
+
+## 1. Ringkasan Produk
+**E-Absen Guru Kelas** adalah aplikasi pencatatan, rekapitulasi, dan pelaporan kehadiran siswa berbasis **Google Apps Script (`Code.gs`, `Index.html`, `appsscript.json`)** dan **Google Spreadsheet** yang dirancang khusus untuk **1 Guru Kelas (Wali Kelas) mengelola 1 Rombongan Belajar (1 Kelas)**.
+
+Aplikasi ini mengadopsi penuh standar PRD dan arsitektur *E-Absen Mata Pelajaran* (white-label, *full editable*, *zero dummy data*, *kiosk grid*, *kop surat 1 gambar wajib*, *pertemuan ke-* tanpa *jam ke-*, *keterangan otomatis untuk Sakit & Izin*, rekap tanggal pertemuan + grafik, dan cetak **A4/F4 Portrait & Landscape**), dengan penyesuaian alur kerja untuk **1 Guru 1 Kelas** serta perluasan biodata siswa lengkap beserta fitur download data siswa.
+
+## 2. Prinsip & Aturan Mutlak
+1. **Zero Dummy Data:** Saat pertama kali dibuka (baik pada spreadsheet baru maupun tampilan UI), seluruh data dalam kondisi 0/kosong (0 kelas binaan, 0 siswa, 0 sesi absensi). Template Excel `.xlsx` juga hanya berisi baris header tanpa baris contoh data.
+2. **Konteks 1 Guru 1 Kelas:** Setiap akun/kode akses guru kelas mengelola **1 kelas binaan** miliknya (contoh: `Kelas 4A` atau `Kelas 1`). Seluruh modul (Identitas, Siswa, Absensi, Rekap, dan Cetak) langsung berpusat pada kelas binaan tersebut.
+3. **Arsitektur GAS Murni + Multi-Tenant:**
+   - 1 proyek Google Apps Script pusat (`Code.gs`, `Index.html`, `appsscript.json`) dengan `doGet(e)` & `doPost(e)`.
+   - Tab `Master_Tenants` pada spreadsheet utama memetakan `Kode_Akses` pembeli/guru ke file Google Spreadsheet terpisah miliknya (`Spreadsheet_ID`).
+   - Tersedia *fallback* `localStorage` sehingga dapat dipratinjau langsung secara lokal di Antigravity IDE maupun di-deploy sebagai Web App GAS.
+4. **Akses Ringan + Panel Admin PIN:** Guru kelas cukup memasukkan **Kode Akses** (tersimpan otomatis di perangkat), sedangkan pembuatan database baru/aktivasi lisensi dilindungi **PIN Admin** (`ScriptProperties`).
+5. **Navigasi Kiosk Grid:** Beranda menggunakan kartu-kartu modul besar dengan tombol **Menu Utama** untuk kembali ke beranda.
+6. **Kop Surat 1 Gambar Wajib:** Hanya 1 unggahan gambar kop sekolah (atur lebar 40%–100% dan perataan Kiri/Tengah/Kanan) tanpa logo terpisah dan tanpa editor teks baris kop.
+
+## 3. Spesifikasi Fitur per Modul
+- **Modul 01 — Identitas & Kop Sekolah:**
+  - Upload 1 gambar kop sekolah wajib (kompresi otomatis + *chunking* > 45.000 karakter di `Konfigurasi`).
+  - Input **Nama Kelas Binaan** (otomatis menyinkronkan kelas binaan guru kelas), **Tahun Ajaran**, **Semester**, **Nama Guru Kelas**, **NIP / NUPTK Guru Kelas**, **Nama Kepala Sekolah**, **NIP Kepala Sekolah**, **Kota/Tempat TTD**, dan **Tanggal TTD Laporan**.
+- **Modul 02 — Kelas Binaan & Identitas Siswa Lengkap:**
+  - **2A. Pengaturan 1 Kelas Binaan:** Tambah/edit nama kelas binaan & keterangan wali kelas (1 kelas aktif).
+  - **2B. Identitas Siswa Lengkap (Full CRUD):**
+    - `Nama Lengkap`, `Jenis Kelamin (L/P)`, `NISN`, `NIS`, `Kelas` (otomatis terisi kelas binaan), `Tempat Lahir`, `Tanggal Lahir`, `Alamat`, `Nama Ibu`, `Nama Ayah`, dan `No. Telepon Ortu`.
+    - Pencarian cepat berdasarkan nama, NISN, NIS, alamat, atau nama orang tua.
+    - **Template .xlsx** (header lengkap, 0 baris dummy), **Import .xlsx**, **Download Siswa (.xlsx)**, dan **Download Siswa (.json)**.
+- **Modul 03 — Absensi Harian Kelas:**
+  - Input sesi berdasarkan **Tanggal Pertemuan** dan **Pertemuan Ke-** (tanpa **Jam Ke-**), serta Jurnal/Kegiatan Harian opsional.
+  - Tombol **Hadir Semua (H)**, tombol status cepat `H` / `S` / `I` / `A` per siswa, dan input **Keterangan** otomatis muncul saat memilih **Sakit (S)** atau **Izin (I)**.
+  - Riwayat pertemuan tersimpan untuk diedit atau dihapus kapan saja.
+- **Modul 04 — Rekap & Grafik:**
+  - Filter **Rekap Bulanan** (`YYYY-MM`) atau **Rekap Semesteran** (`Ganjil` Jul–Des / `Genap` Jan–Jun).
+  - KPI ringkasan (`H`, `S`, `I`, `A`, `% Hadir`), grafik batang & donat (Chart.js), tabel rekap dengan kolom tanggal-tanggal pertemuan aktual (`DD/MM`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S & I, dan **Export Excel (.xlsx)**.
+- **Modul 05 — Cetak Laporan A4 / F4:**
+  - Preset kertas presisi: **A4 Portrait**, **A4 Landscape**, **F4 Portrait (215 × 330 mm)**, dan **F4 Landscape (330 × 215 mm)**.
+  - Opsi kolom pertemuan bulanan (`5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
+  - Kop sekolah 1 gambar, judul rekap, identitas kelas binaan & guru kelas, tabel rekap, lampiran keterangan S & I, serta tanda tangan **Kepala Sekolah** dan **Guru Kelas**.
+- **Backup, Restore & Reset:** Ekspor/impor `.json` lengkap serta reset aman ke kondisi kosong (0).
