@@ -28,14 +28,15 @@ Aplikasi ini mengadopsi penuh standar PRD dan arsitektur *E-Absen Mata Pelajaran
     - Pencarian cepat berdasarkan nama, NISN, NIS, alamat, atau nama orang tua.
     - **Template .xlsx** (header lengkap, 0 baris dummy), **Import .xlsx**, **Download Siswa (.xlsx)**, dan **Download Siswa (.json)**.
 - **Modul 03 — Absensi Harian Kelas:**
-  - Input sesi berdasarkan **Tanggal Pertemuan**, **Mata Pelajaran**, **Jam Ke-**, dan **Pertemuan Ke-**, serta Jurnal/Kegiatan Harian opsional.
+  - Input sesi berdasarkan **Tanggal Absensi**, **Mata Pelajaran**, dan **Jam Ke-** (tanpa kolom input **Pertemuan Ke-**), serta Jurnal/Kegiatan Harian opsional.
   - Tombol **Hadir Semua (H)**, tombol status cepat `H` / `S` / `I` / `A` per siswa, dan input **Keterangan** otomatis muncul saat memilih **Sakit (S)** atau **Izin (I)**.
-  - Riwayat pertemuan tersimpan lengkap dengan info Mata Pelajaran & Jam Ke- untuk diedit atau dihapus kapan saja.
+  - Riwayat absensi harian tersimpan lengkap dengan info Mata Pelajaran & Jam Ke- untuk diedit atau dihapus kapan saja.
 - **Modul 04 — Rekap & Grafik:**
-  - Filter **Rekap Bulanan** (`YYYY-MM`) atau **Rekap Semesteran** (`Ganjil` Jul–Des / `Genap` Jan–Jun), dilengkapi filter **Semua Mata Pelajaran / Per Mata Pelajaran**.
-  - KPI ringkasan (`H`, `S`, `I`, `A`, `% Hadir`), grafik batang & donat (Chart.js), tabel rekap dengan kolom tanggal-tanggal pertemuan aktual (`DD/MM`, `Pertemuan Ke-`, `Jam Ke-`, & `Mapel`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lampiran rincian S & I, dan **Export Excel (.xlsx)** 3 sheet (`Rekap_Kehadiran`, `Daftar_Sesi_Harian`, `Keterangan_Sakit_Izin`).
+  - Filter **Rekap Bulanan** (`YYYY-MM`) atau **Rekap Semesteran** (`Ganjil` Jul–Des / `Genap` Jan–Jun), dilengkapi filter **Semua Mata Pelajaran** maupun **Masing-Masing Mata Pelajaran**.
+  - KPI ringkasan (`H`, `S`, `I`, `A`, `% Hadir`) dan grafik batang & donat (Chart.js) dinamis mengikuti filter Mata Pelajaran.
+  - Jika filter **Semua Mata Pelajaran**: menampilkan akumulasi total `H`, `S`, `I`, `A`, `% Hadir` (tanpa kolom tanggal & pertemuan). Jika filter **Masing-Masing Mata Pelajaran**: menampilkan kolom tanggal & pertemuan berurutan (`P-1`, `P-2`, dst. beserta `Jam Ke-` & `DD/MM`) sebelum total `H`, `S`, `I`, `A`, `% Hadir`, lengkap dengan lampiran rincian S & I dan **Export Excel (.xlsx)** 3 sheet (`Rekap_Kehadiran`, `Daftar_Sesi_Harian`, `Keterangan_Sakit_Izin`).
 - **Modul 05 — Cetak Laporan A4 / F4:**
   - Preset kertas presisi: **A4 Portrait**, **A4 Landscape**, **F4 Portrait (215 × 330 mm)**, dan **F4 Landscape (330 × 215 mm)**.
-  - Filter periode & filter Mata Pelajaran serta opsi kolom pertemuan bulanan (`5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
+  - Dapat difilter untuk **Semua Mata Pelajaran** (kolom tanggal & pertemuan tidak dimunculkan, fokus pada rekap total H, S, I, A, % Hadir) maupun **Masing-Masing Mata Pelajaran** (kolom tanggal & pertemuan muncul lengkap dengan opsi bulanan `5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
   - Kop sekolah 1 gambar, judul rekap, identitas kelas binaan, mata pelajaran, & guru kelas, tabel rekap, lampiran keterangan S & I, serta tanda tangan **Kepala Sekolah** dan **Guru Kelas**.
 - **Backup, Restore & Reset:** Ekspor/impor `.json` lengkap serta reset aman ke kondisi kosong (0).
