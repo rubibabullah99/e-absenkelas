@@ -1548,10 +1548,10 @@
       return LOCAL_STORAGE_PREFIX + clean;
     }
 
-    function saveStoredKodeAkses(kode) {
-      const clean = String(kode || '').trim().toUpperCase();
-      try { sessionStorage.setItem(ACTIVE_KODE_STORAGE_KEY, clean); } catch (e) {}
-      try { localStorage.setItem(ACTIVE_KODE_STORAGE_KEY, clean); } catch (e) {}
+    function saveStoredKodeAkses(_kode) {
+      // Sesuai aturan keamanan sesi login awal:
+      // Jangan menyimpan kode akses aktif secara otomatis agar saat link dibuka selalu tampil layar login awal.
+      clearStoredKodeAkses();
     }
 
     function clearStoredKodeAkses() {
@@ -1560,18 +1560,6 @@
     }
 
     function getStoredKodeAkses() {
-      try {
-        const urlParams = new URLSearchParams(window.location.search || '');
-        if (urlParams.get('kode')) return urlParams.get('kode').trim().toUpperCase();
-      } catch (e) {}
-      try {
-        const ssKode = sessionStorage.getItem(ACTIVE_KODE_STORAGE_KEY);
-        if (ssKode) return ssKode.trim().toUpperCase();
-      } catch (e) {}
-      try {
-        const lsKode = localStorage.getItem(ACTIVE_KODE_STORAGE_KEY);
-        if (lsKode) return lsKode.trim().toUpperCase();
-      } catch (e) {}
       return '';
     }
 
@@ -1678,28 +1666,21 @@
     }
 
     function initAccessGateOnBoot() {
-      if (isGasEnv && google.script.url && google.script.url.getLocation) {
-        google.script.url.getLocation((loc) => {
-          const paramKode = (loc && loc.parameter && loc.parameter.kode) ? String(loc.parameter.kode).trim().toUpperCase() : '';
-          const targetKode = paramKode || getStoredKodeAkses();
-          if (targetKode) {
-            document.getElementById('gateKodeInput').value = targetKode;
-            connectWithKodeAkses(targetKode, true);
-          } else {
-            document.getElementById('accessGateOverlay').classList.remove('hidden');
-            syncAllUI();
-          }
-        });
-        return;
-      }
-      const savedKode = getStoredKodeAkses();
-      if (savedKode) {
-        document.getElementById('gateKodeInput').value = savedKode;
-        connectWithKodeAkses(savedKode, true);
-      } else {
-        document.getElementById('accessGateOverlay').classList.remove('hidden');
-        syncAllUI();
-      }
+      // Wajib selalu masuk ke sesi login awal (Gerbang Kode Akses) setiap kali link aplikasi dibuka/diklik
+      clearStoredKodeAkses();
+      activeKodeAkses = '';
+      activeTenantLabel = '';
+      appState = getEmptyAppState();
+      try {
+        if (!isGasEnv && window.history && window.history.replaceState && window.location.search) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+      const inp = document.getElementById('gateKodeInput');
+      if (inp) inp.value = '';
+      setGateError('');
+      document.getElementById('accessGateOverlay').classList.remove('hidden');
+      syncAllUI();
     }
 
     function handleAccessGateSubmit(e) {
@@ -4381,13 +4362,13 @@
     }
 
     function copyTenantLinkHelper(kodeAkses) {
-      const baseUrl = GAS_WEBAPP_EXEC_URL
-        || ((!isGasEnv && window.location && /^https?:/i.test(window.location.protocol)) ? (window.location.origin + window.location.pathname) : '');
-      if (baseUrl) {
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        copyTextHelper(`${baseUrl}${sep}kode=${encodeURIComponent(kodeAkses)}`, 'Link Akses');
+      const cleanWebUrl = (!isGasEnv && window.location && /^https?:/i.test(window.location.protocol))
+        ? (window.location.origin + window.location.pathname)
+        : (GAS_WEBAPP_EXEC_URL || '');
+      if (cleanWebUrl) {
+        copyTextHelper(`Link Aplikasi: ${cleanWebUrl}\nKode Akses: ${kodeAkses}`, 'Link & Kode Akses');
       } else {
-        copyTextHelper(`?kode=${encodeURIComponent(kodeAkses)}`, 'Parameter Link Akses');
+        copyTextHelper(`Kode Akses: ${kodeAkses}`, 'Kode Akses');
       }
     }
 
