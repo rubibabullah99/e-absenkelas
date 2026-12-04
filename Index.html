@@ -27,6 +27,11 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    /* Anti-browser password history / autofill mask */
+    .pin-mask-input {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
 
     /* Print Calibration A4 & F4 (Portrait & Landscape Presisi) */
     .print-scale-outer {
@@ -219,6 +224,7 @@
         <button onclick="openModule('absensi')" data-nav="absensi" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">3. Absensi Harian</button>
         <button onclick="openModule('rekap')" data-nav="rekap" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">4. Rekap &amp; Grafik</button>
         <button onclick="openModule('cetak')" data-nav="cetak" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">5. Cetak A4 / F4</button>
+        <button onclick="openModule('bantuan')" data-nav="bantuan" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">6. Kelola Admin &amp; Panduan</button>
       </div>
     </div>
   </div>
@@ -342,6 +348,24 @@
               <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-0.5">Modul 05</div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Cetak Laporan A4 / F4</h3>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">Cetak Portrait &amp; Landscape kelas binaan lengkap dengan kop sekolah presisi, tanggal pertemuan, &amp; TTD.</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300 shrink-0 mb-0.5"></i>
+          </div>
+        </button>
+
+        <!-- Kotak 6 -->
+        <button onclick="openModule('bantuan')" class="kiosk-card text-left bg-white rounded-2xl border-2 border-slate-200/90 hover:border-rose-500 active:border-rose-600 p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4 shadow-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-alert" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Logout • Kontak • FAQ</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-0.5">Modul 06</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kelola Admin &amp; Bantuan Guru</h3>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Logout akun guru, login Panel Admin (tanpa simpan riwayat PIN), kontak Hubungi Admin, Pedoman Guru, &amp; FAQ.</p>
             </div>
             <i data-lucide="chevron-right" class="w-5 h-5 text-slate-300 shrink-0 mb-0.5"></i>
           </div>
@@ -895,11 +919,257 @@
       </div>
     </section>
 
+    <!-- MODUL 6: KELOLA ADMIN, LOGOUT AKUN GURU, HUBUNGI ADMIN, PEDOMAN & FAQ -->
+    <section id="view-bantuan" class="hidden space-y-4 sm:space-y-6">
+      <!-- Bagian A: Logout Akun Guru & Login Akun Admin (Tanpa Riwayat Password/PIN) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Sesi Akun Guru Kelas
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kelola Akun Guru &amp; Logout</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Gunakan tombol di bawah untuk keluar (<em>logout</em>) dari Kode Akses guru pada perangkat ini atau berpindah ke Kode Akses kelas lain.
+            </p>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Kode Akses Aktif:</span>
+                <span id="helpActiveKodeLabel" class="font-extrabold text-indigo-700">-</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Kelas Binaan / Label:</span>
+                <span id="helpActiveKelasLabel" class="font-bold text-slate-800">-</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Guru Kelas:</span>
+                <span id="helpActiveGuruLabel" class="font-semibold text-slate-700">-</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="logoutGuruSession()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Logout Akun Guru
+            </button>
+            <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Backup Data (.json)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl border border-slate-800 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-indigo-200 border border-white/15">
+              <i data-lucide="shield-lock" class="w-3.5 h-3.5"></i> Khusus Pemilik / Pengelola Sistem
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Kelola Admin (Login Akun Admin)</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Masuk ke <strong>Panel Admin Pembuat</strong> untuk membuat Kode Akses baru, mengelola status lisensi Guru Kelas, atau mengatur kontak layanan Admin.
+            </p>
+            <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-start gap-2">
+              <i data-lucide="lock" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span><strong>Proteksi Tanpa Riwayat Sandi:</strong> PIN Admin dienkapsulasi tanpa penyimpanan browser (<em>zero autofill / zero password history</em>) sehingga aman meskipun dibuka di perangkat bersama.</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="logoutGuruAndOpenAdmin()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Logout Guru &amp; Login Admin
+            </button>
+            <button type="button" onclick="openAdminModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition">
+              <i data-lucide="settings" class="w-4 h-4"></i> Panel Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian B: Hubungi Admin (Kontak Layanan Resmi) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="headset" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Hubungi Admin &amp; Layanan Bantuan</h2>
+              <p class="text-xs text-slate-500">Butuh Kode Akses baru, lupa kode, atau ada kendala teknis penggunaan aplikasi? Silakan hubungi kontak resmi berikut.</p>
+            </div>
+          </div>
+        </div>
+        <div id="publicAdminContactCard"></div>
+      </div>
+
+      <!-- Bagian C: Pedoman Penggunaan Guru Kelas -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pedoman Penggunaan Guru Kelas (Langkah demi Langkah)</h2>
+            <p class="text-xs text-slate-500">Ikuti 6 langkah berurutan di bawah ini agar pengelolaan absensi harian hingga cetak laporan berjalan rapi dan akurat.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold uppercase">Langkah 01</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Atur Kop Sekolah &amp; Identitas</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Unggah <strong>1 gambar kop surat sekolah utuh</strong> (JPG/PNG), atur skala lebar (40%–100%) &amp; perataan. Lengkapi Nama Kelas Binaan, Tahun Ajaran, Semester, Nama &amp; NIP/NUPTK Guru Kelas, Kepala Sekolah, serta Tempat &amp; Tanggal TTD, lalu klik <strong>Simpan Identitas</strong>.
+              </p>
+            </div>
+            <button type="button" onclick="openModule('identitas')" class="self-start text-xs font-bold text-indigo-600 hover:underline">Buka Modul 01 →</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-600 text-white text-[10px] font-extrabold uppercase">Langkah 02</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Isi Kelas, Daftar Mapel &amp; Data Siswa</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pastikan nama 1 Kelas Binaan sudah tersimpan, tambahkan daftar <strong>Mata Pelajaran</strong> yang diajarkan di kelas Anda, lalu tambahkan biodata siswa secara manual atau unduh <strong>Template .xlsx</strong> kemudian unggah melalui <strong>Import .xlsx</strong>.
+              </p>
+            </div>
+            <button type="button" onclick="openModule('master')" class="self-start text-xs font-bold text-sky-600 hover:underline">Buka Modul 02 →</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Langkah 03</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Input Absensi Harian per Mapel &amp; Jam Ke-</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pilih <strong>Tanggal Absensi</strong>, pilih/ketik <strong>Mata Pelajaran</strong>, dan isi <strong>Jam Ke-</strong> (misal <code>1-2</code> atau <code>3-4</code>). Tekan <strong>Hadir Semua (H)</strong>, ubah siswa yang <strong>Sakit (S)</strong>, <strong>Izin (I)</strong> (isi keterangannya), atau <strong>Alpa (A)</strong>, lalu klik <strong>Simpan Absensi</strong>.
+              </p>
+            </div>
+            <button type="button" onclick="openModule('absensi')" class="self-start text-xs font-bold text-emerald-600 hover:underline">Buka Modul 03 →</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-violet-600 text-white text-[10px] font-extrabold uppercase">Langkah 04</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Cek Rekapitulasi, Grafik &amp; Excel</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pilih mode <strong>Bulanan</strong> atau <strong>Semesteran</strong>. Gunakan filter <strong>Semua Mata Pelajaran</strong> untuk melihat akumulasi total kehadiran, atau pilih <strong>Mapel tertentu</strong> untuk melihat rincian tanggal pertemuan (<code>P-1, P-2, dst.</code>) beserta grafik dan <strong>Export Excel</strong>.
+              </p>
+            </div>
+            <button type="button" onclick="openModule('rekap')" class="self-start text-xs font-bold text-violet-600 hover:underline">Buka Modul 04 →</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Langkah 05</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Cetak Dokumen Resmi A4 / F4</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pilih ukuran kertas <strong>A4</strong> atau <strong>F4 / Folio</strong> (Portrait / Landscape). Pilih <strong>Semua Mata Pelajaran</strong> untuk cetak rekap total tanpa tanggal pertemuan, atau pilih <strong>Masing-Masing Mapel</strong> untuk mencetak lengkap dengan kolom Tanggal &amp; Pertemuan.
+              </p>
+            </div>
+            <button type="button" onclick="openModule('cetak')" class="self-start text-xs font-bold text-amber-600 hover:underline">Buka Modul 05 →</button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-700 text-white text-[10px] font-extrabold uppercase">Langkah 06</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Sinkronisasi Cloud &amp; Backup Berkala</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Setiap perubahan otomatis tersimpan ke Google Spreadsheet kelas Anda (pastikan badge hijau <strong>Tersinkron ke Sheet</strong>). Unduh <strong>Backup JSON</strong> secara berkala pada akhir bulan/semester sebagai salinan cadangan pribadi.
+              </p>
+            </div>
+            <button type="button" onclick="exportBackupJSON()" class="self-start text-xs font-bold text-slate-700 hover:underline">Unduh Backup JSON →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian D: FAQ (Tanya Jawab Penggunaan Guru) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">FAQ — Pertanyaan yang Sering Diajukan Guru</h2>
+            <p class="text-xs text-slate-500">Klik pada pertanyaan di bawah untuk membaca jawaban dan solusi lengkapnya.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>1. Apakah data absensi saya tetap aman jika berganti HP atau laptop?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Ya, 100% aman. Seluruh data tersimpan langsung di Google Spreadsheet khusus milik Kode Akses Anda. Saat membuka aplikasi di perangkat baru, cukup masukkan <strong>Kode Akses</strong> yang sama maka seluruh kop, siswa, dan riwayat absensi otomatis tampil kembali.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>2. Bagaimana cara mengisi absen beberapa Mata Pelajaran di hari yang sama?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Pada <strong>Modul 03 (Absensi Harian)</strong>, biarkan tanggal tetap di hari ini, pilih <strong>Mata Pelajaran</strong> pertama dan isi <strong>Jam Ke-</strong> (misal <code>1-2</code>) lalu klik <strong>Simpan Absensi</strong>. Untuk jam pelajaran berikutnya, cukup pilih <strong>Mata Pelajaran</strong> kedua dan ganti <strong>Jam Ke-</strong> (misal <code>3-4</code>) lalu simpan kembali—data mapel sebelumnya tidak akan tertimpa.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>3. Mengapa saat memilih "Semua Mata Pelajaran" di Cetak / Rekap kolom tanggal &amp; pertemuan tidak muncul?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Mode <strong>Semua Mata Pelajaran</strong> dirancang khusus untuk menyajikan rekapitulasi total akumulasi kehadiran kelas (<code>H, S, I, A, % Hadir</code>) agar tabel gabungan seluruh mapel tetap ringkas dan muat rapi di kertas A4/F4. Jika Anda ingin menampilkan rincian kolom <strong>Tanggal &amp; Pertemuan (<code>P-1, P-2, dst.</code>)</strong>, silakan pilih salah satu <strong>Mata Pelajaran</strong> pada filter.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>4. Apakah angka 0 di depan NISN, NIS, dan Nomor Telepon Orang Tua akan hilang saat di-download ke Excel?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Tidak. Aplikasi telah mengunci format sel teks (<code>@</code>) baik di Google Spreadsheet maupun file <strong>Download Siswa (.xlsx)</strong> dan <strong>Export Rekap Excel</strong>, sehingga angka <code>0</code> di depan NISN/No. HP serta penulisan Jam Ke- seperti <code>1-2</code> tetap utuh.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>5. Apa yang harus dilakukan jika muncul status merah "Gagal Sync Sheet (Klik Ulang)"?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Jangan khawatir, perubahan Anda sudah tersimpan aman di memori browser perangkat. Pastikan koneksi internet Anda stabil kembali, kemudian klik langsung tombol merah <strong>Gagal Sync Sheet (Klik Ulang)</strong> di pojok kanan atas hingga berubah menjadi hijau <strong>Tersinkron ke Sheet</strong>.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>6. Bagaimana pengaturan printer agar hasil cetak F4 / Folio tidak terpotong?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Pilih preset <strong>F4 Portrait</strong> atau <strong>F4 Landscape</strong> di Modul 05, lalu klik <strong>Cetak / Simpan PDF</strong>. Pada jendela dialog cetak browser, pastikan ukuran kertas (<em>Paper Size</em>) disesuaikan ke Folio/F4 (<code>215 × 330 mm</code>) atau Legal, skala (<em>Scale</em>) <code>Default / 100%</code>, dan centang <em>Background graphics</em> agar warna header tabel tercetak tajam.
+            </p>
+          </details>
+
+          <details class="group bg-slate-50 border border-slate-200 rounded-xl p-3.5 open:bg-white open:border-indigo-200 transition">
+            <summary class="font-bold text-slate-800 cursor-pointer select-none flex items-center justify-between gap-2">
+              <span>7. Bagaimana jika saya lupa Kode Akses atau ingin mengganti kelas di tahun ajaran baru?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▾</span>
+            </summary>
+            <p class="mt-2.5 text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5">
+              Jika lupa Kode Akses, silakan klik tombol kontak pada bagian <strong>Hubungi Admin</strong> di atas. Untuk pergantian tahun ajaran baru pada kelas yang Anda ampu, unduh terlebih dahulu <strong>Backup JSON</strong> dan <strong>Export Excel</strong> sebagai arsip tahun sebelumnya, lalu gunakan menu <strong>Reset</strong> untuk memulai tahun ajaran baru dari kosong (0).
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR -->
   <nav id="mobileBottomNav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe no-print">
-    <div class="grid grid-cols-6 gap-0.5 px-1.5 pt-1.5 pb-1">
+    <div class="grid grid-cols-7 gap-0.5 px-1 pt-1.5 pb-1">
       <button type="button" onclick="goHome()" data-mnav="home" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
         <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i>
         <span>Menu</span>
@@ -923,6 +1193,10 @@
       <button type="button" onclick="openModule('cetak')" data-mnav="cetak" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
         <i data-lucide="printer" class="w-4 h-4 mb-0.5"></i>
         <span>Cetak</span>
+      </button>
+      <button type="button" onclick="openModule('bantuan')" data-mnav="bantuan" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <i data-lucide="shield-alert" class="w-4 h-4 mb-0.5"></i>
+        <span>Akun</span>
       </button>
     </div>
   </nav>
@@ -972,11 +1246,14 @@
       </form>
 
       <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-        <span>Kode tersimpan otomatis di perangkat ini</span>
+        <button type="button" onclick="toggleGateContactBox()" class="inline-flex items-center gap-1 text-slate-500 hover:text-emerald-600 font-semibold transition">
+          <i data-lucide="headset" class="w-3.5 h-3.5"></i> Hubungi Admin
+        </button>
         <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1 text-slate-400 hover:text-indigo-600 font-semibold transition">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin Pembuat
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Login Admin
         </button>
       </div>
+      <div id="gateAdminContactBox" class="hidden pt-2 border-t border-slate-100"></div>
     </div>
   </div>
 
@@ -1001,27 +1278,35 @@
       <div id="adminStepSetupPin" class="hidden space-y-4 bg-indigo-50/60 border border-indigo-100 rounded-2xl p-4 sm:p-5">
         <div>
           <h4 class="text-sm font-extrabold text-indigo-950">Buat PIN Admin Pertama Kali</h4>
-          <p class="text-xs text-slate-600 mt-0.5">PIN akan disimpan secara aman di <code>ScriptProperties</code> Google Apps Script Anda.</p>
+          <p class="text-xs text-slate-600 mt-0.5">PIN akan disimpan secara aman di <code>ScriptProperties</code> Google Apps Script Anda (tidak disimpan di riwayat browser).</p>
         </div>
-        <form onsubmit="handleSetupInitialPin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input type="password" id="setupNewPin" required minlength="4" placeholder="PIN Baru (min. 4 karakter)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
-          <input type="password" id="setupConfirmPin" required minlength="4" placeholder="Ulangi PIN Baru" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" id="btnSetupPinSubmit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+        <div role="group" data-form-type="other" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input type="text" id="setupNewPin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSetupInitialPin();}" placeholder="PIN Baru (min. 4 karakter)" class="pin-mask-input px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="text" id="setupConfirmPin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSetupInitialPin();}" placeholder="Ulangi PIN Baru" class="pin-mask-input px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="button" onclick="handleSetupInitialPin()" id="btnSetupPinSubmit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
             Simpan PIN Admin
           </button>
-        </form>
+        </div>
       </div>
 
-      <div id="adminStepUnlock" class="hidden space-y-4">
-        <form onsubmit="handleUnlockAdmin(event)" class="flex flex-col sm:flex-row gap-2.5">
-          <input type="password" id="adminPinInput" required placeholder="Masukkan PIN Admin Pembuat..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" id="btnUnlockAdmin" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
-            Buka Panel Admin
+      <div id="adminStepUnlock" class="hidden space-y-3">
+        <div role="group" data-form-type="other" class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="adminPinInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" onkeydown="if(event.key==='Enter'){event.preventDefault();handleUnlockAdmin();}" placeholder="Masukkan PIN Admin..." class="pin-mask-input flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="button" onclick="handleUnlockAdmin()" id="btnUnlockAdmin" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+            Masuk Panel Admin
           </button>
-        </form>
+        </div>
+        <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
+          PIN Admin tidak pernah disimpan di riwayat login maupun pengelola sandi browser.
+        </p>
       </div>
 
       <div id="adminStepDashboard" class="hidden space-y-5">
+        <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs text-emerald-800">
+          <span class="font-semibold">Sesi Panel Admin Aktif (otomatis terkunci kembali saat jendela ditutup)</span>
+          <button type="button" onclick="closeAdminModal()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-bold hover:bg-emerald-100">Kunci &amp; Keluar Admin</button>
+        </div>
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. Buat Kode Akses &amp; Database Guru Kelas Baru (100% Kosong)</h4>
           <form onsubmit="handleCreateTenant(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -1039,9 +1324,20 @@
           <div id="createdTenantResult" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
-            <summary class="font-bold text-slate-700 cursor-pointer select-none">Tautkan Spreadsheet ID Lama (Opsional)</summary>
+            <summary class="font-bold text-emerald-700 cursor-pointer select-none">Atur Kontak Hubungi Admin</summary>
+            <div class="mt-3 space-y-2">
+              <input type="text" id="admContactNama" placeholder="Nama Admin / Tim Layanan" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input type="text" id="admContactWa" placeholder="No. WhatsApp (mis: 081234567890)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input type="email" id="admContactEmail" placeholder="Email Bantuan (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input type="text" id="admContactJam" placeholder="Jam Layanan / Catatan (mis: 08.00-20.00 WIB)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="button" onclick="handleSaveAdminContact()" id="btnSaveAdmContact" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Kontak Admin</button>
+            </div>
+          </details>
+
+          <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none">Tautkan Spreadsheet ID Lama</summary>
             <form onsubmit="handleLinkExistingSheet(event)" class="mt-3 space-y-2">
               <input type="text" id="linkTenantKode" required placeholder="Kode Akses Baru" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs uppercase font-bold" />
               <input type="text" id="linkTenantLabel" required placeholder="Nama Pembeli / Kelas" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
@@ -1052,11 +1348,11 @@
 
           <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
             <summary class="font-bold text-slate-700 cursor-pointer select-none">Ubah PIN Admin</summary>
-            <form onsubmit="handleChangeAdminPin(event)" class="mt-3 space-y-2">
-              <input type="password" id="chgOldPin" required placeholder="PIN Lama" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-              <input type="password" id="chgNewPin" required minlength="4" placeholder="PIN Baru (min. 4 karakter)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-              <button type="submit" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">Perbarui PIN</button>
-            </form>
+            <div role="group" data-form-type="other" class="mt-3 space-y-2">
+              <input type="text" id="chgOldPin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="PIN Lama" class="pin-mask-input w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <input type="text" id="chgNewPin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="PIN Baru (min. 4 karakter)" class="pin-mask-input w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <button type="button" onclick="handleChangeAdminPin()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">Perbarui PIN</button>
+            </div>
           </details>
         </div>
 
@@ -1169,6 +1465,12 @@
     let activeTenantLabel = '';
     let unlockedAdminPin = '';
     let adminTenantsCache = [];
+    let publicAdminContact = {
+      namaAdmin: '',
+      whatsapp: '',
+      email: '',
+      jamLayanan: ''
+    };
 
     function getEmptyAppState() {
       return {
@@ -1204,7 +1506,8 @@
       master: '2. Kelas & Siswa',
       absensi: '3. Absensi Harian',
       rekap: '4. Rekap & Grafik',
-      cetak: '5. Cetak A4 / F4'
+      cetak: '5. Cetak A4 / F4',
+      bantuan: '6. Kelola Admin & Panduan'
     };
 
     function getActiveClassName() {
@@ -1280,8 +1583,14 @@
       if (!hasCloudBackend()) {
         const localBtn = document.getElementById('btnLocalPreviewGate');
         if (localBtn) localBtn.classList.remove('hidden');
+        try {
+          const localContact = localStorage.getItem(LOCAL_STORAGE_PREFIX + '__ADMIN_CONTACT');
+          if (localContact) publicAdminContact = Object.assign(publicAdminContact, JSON.parse(localContact));
+        } catch (e) {}
       }
+      initPinMaskInputs();
       updatePaperPresetButtons();
+      renderPublicAdminContact();
       lucide.createIcons();
       initAccessGateOnBoot();
 
@@ -1444,6 +1753,9 @@
 
           appState = getEmptyAppState();
           if (serverData) {
+            if (serverData.adminContact) {
+              publicAdminContact = Object.assign({ namaAdmin: '', whatsapp: '', email: '', jamLayanan: '' }, serverData.adminContact);
+            }
             appState.config = Object.assign(appState.config, serverData.config || {});
             appState.kelasList = Array.isArray(serverData.kelasList) ? serverData.kelasList.slice(0, 1) : [];
             const fallbackKls = (appState.kelasList[0] && appState.kelasList[0].nama) || appState.config.namaKelasBinaan || '';
@@ -1489,6 +1801,24 @@
           }
         }
       );
+    }
+
+    function logoutGuruSession() {
+      switchAccessCode();
+      showToast('Anda telah logout dari sesi Kode Akses Guru.');
+    }
+
+    function logoutGuruAndOpenAdmin() {
+      clearStoredKodeAkses();
+      activeKodeAkses = '';
+      activeTenantLabel = '';
+      appState = getEmptyAppState();
+      goHome();
+      syncAllUI();
+      setGateError('');
+      document.getElementById('gateKodeInput').value = '';
+      document.getElementById('accessGateOverlay').classList.remove('hidden');
+      openAdminModal();
     }
 
     function switchAccessCode() {
@@ -1612,6 +1942,8 @@
       renderMapelPresets();
       renderSiswaTable();
       renderSavedSessions();
+      renderBantuanAccountSummary();
+      renderPublicAdminContact();
       if (!document.getElementById('view-rekap').classList.contains('hidden')) renderRekapAndCharts();
       if (!document.getElementById('view-cetak').classList.contains('hidden')) renderPrintPreview();
       lucide.createIcons();
@@ -1619,7 +1951,7 @@
 
     // NAVIGATION (KIOSK GRID)
     function goHome() {
-      ['identitas', 'master', 'absensi', 'rekap', 'cetak'].forEach(id => {
+      ['identitas', 'master', 'absensi', 'rekap', 'cetak', 'bantuan'].forEach(id => {
         document.getElementById('view-' + id).classList.add('hidden');
       });
       document.getElementById('view-home').classList.remove('hidden');
@@ -1631,7 +1963,7 @@
 
     function openModule(modName) {
       document.getElementById('view-home').classList.add('hidden');
-      ['identitas', 'master', 'absensi', 'rekap', 'cetak'].forEach(id => {
+      ['identitas', 'master', 'absensi', 'rekap', 'cetak', 'bantuan'].forEach(id => {
         document.getElementById('view-' + id).classList.toggle('hidden', id !== modName);
       });
       document.getElementById('moduleSubNav').classList.remove('hidden');
@@ -1660,6 +1992,10 @@
         syncPeriodToPrint();
         updatePaperPresetButtons();
         renderPrintPreview();
+      }
+      if (modName === 'bantuan') {
+        renderBantuanAccountSummary();
+        fetchPublicAdminContactIfNeeded();
       }
       lucide.createIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3489,7 +3825,200 @@
     }
 
     /* ========================================================================
-     * PANEL ADMIN PEMBUAT (MASTER_TENANTS MANAGEMENT)
+     * MODUL 06: KELOLA ADMIN, LOGOUT GURU, KONTAK ADMIN, PEDOMAN & FAQ
+     * ======================================================================== */
+    function initPinMaskInputs() {
+      const supportsTextSec = typeof CSS !== 'undefined' && CSS.supports && (CSS.supports('-webkit-text-security', 'disc') || CSS.supports('text-security', 'disc'));
+      const randSuffix = Date.now().toString(36);
+      document.querySelectorAll('.pin-mask-input').forEach((inp, idx) => {
+        inp.setAttribute('name', `adm_sec_${randSuffix}_${idx}`);
+        inp.value = '';
+        if (!supportsTextSec) {
+          inp.setAttribute('type', 'password');
+          inp.setAttribute('autocomplete', 'new-password');
+          inp.setAttribute('readonly', 'readonly');
+          inp.addEventListener('focus', () => inp.removeAttribute('readonly'));
+        }
+      });
+    }
+
+    function clearAllAdminPinInputs() {
+      ['adminPinInput', 'setupNewPin', 'setupConfirmPin', 'chgOldPin', 'chgNewPin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function renderBantuanAccountSummary() {
+      const elKode = document.getElementById('helpActiveKodeLabel');
+      const elKls = document.getElementById('helpActiveKelasLabel');
+      const elGuru = document.getElementById('helpActiveGuruLabel');
+      if (elKode) elKode.textContent = activeKodeAkses || 'Belum Login';
+      if (elKls) elKls.textContent = getActiveClassName() || activeTenantLabel || '-';
+      if (elGuru) elGuru.textContent = (appState.config && appState.config.namaGuru) || '-';
+    }
+
+    function normalizeWaPhone(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function buildWhatsAppHelpUrl(rawPhone) {
+      const waNum = normalizeWaPhone(rawPhone);
+      if (!waNum) return '';
+      const infoKode = activeKodeAkses ? ` (Kode Akses: ${activeKodeAkses})` : '';
+      const msg = `Halo Admin E-Absen Guru Kelas${infoKode}, saya membutuhkan bantuan terkait penggunaan aplikasi.`;
+      return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function fetchPublicAdminContactIfNeeded() {
+      if (!hasCloudBackend()) {
+        renderPublicAdminContact();
+        return;
+      }
+      callBackend(
+        'getPublicAdminContact',
+        [],
+        (res) => {
+          if (res && typeof res === 'object') {
+            publicAdminContact = Object.assign({ namaAdmin: '', whatsapp: '', email: '', jamLayanan: '' }, res);
+            renderPublicAdminContact();
+          }
+        },
+        () => {}
+      );
+    }
+
+    function toggleGateContactBox() {
+      const box = document.getElementById('gateAdminContactBox');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !willShow);
+      if (willShow) {
+        fetchPublicAdminContactIfNeeded();
+        renderPublicAdminContact();
+      }
+    }
+
+    function renderPublicAdminContact() {
+      const mainBox = document.getElementById('publicAdminContactCard');
+      const gateBox = document.getElementById('gateAdminContactBox');
+      const c = publicAdminContact || {};
+      const hasAny = Boolean(c.namaAdmin || c.whatsapp || c.email || c.jamLayanan);
+      const waUrl = buildWhatsAppHelpUrl(c.whatsapp);
+      const safeWaJs = String(c.whatsapp || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      if (mainBox) {
+        if (!hasAny) {
+          mainBox.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="text-slate-600">
+                <strong>Kontak Layanan Admin:</strong> Nomor WhatsApp / Email bantuan dapat diatur langsung oleh pemilik melalui <strong>Panel Admin → Atur Kontak Hubungi Admin</strong>.
+              </div>
+              <button type="button" onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold shrink-0">
+                Atur Kontak di Panel Admin
+              </button>
+            </div>
+          `;
+        } else {
+          mainBox.innerHTML = `
+            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5 text-xs">
+                <div class="text-sm font-extrabold text-slate-900">${escapeHtml(c.namaAdmin || 'Admin Layanan E-Absen Guru Kelas')}</div>
+                ${c.whatsapp ? `<div class="text-slate-700">WhatsApp: <strong class="text-emerald-800">${escapeHtml(c.whatsapp)}</strong></div>` : ''}
+                ${c.email ? `<div class="text-slate-700">Email: <strong>${escapeHtml(c.email)}</strong></div>` : ''}
+                ${c.jamLayanan ? `<div class="text-[11px] text-slate-500">${escapeHtml(c.jamLayanan)}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                ${waUrl ? `
+                  <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                    Chat WhatsApp Admin ↗
+                  </a>
+                  <button type="button" onclick="copyTextHelper('${safeWaJs}', 'Nomor WhatsApp Admin')" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold">
+                    Salin Nomor
+                  </button>
+                ` : ''}
+                ${c.email ? `
+                  <a href="mailto:${escapeHtml(c.email)}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold">
+                    Kirim Email
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (gateBox) {
+        if (!hasAny) {
+          gateBox.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500">Silakan hubungi pengelola sekolah / penyedia aplikasi Anda untuk mendapatkan Kode Akses.</div>`;
+        } else {
+          gateBox.innerHTML = `
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-2">
+              <div class="font-bold text-slate-900">${escapeHtml(c.namaAdmin || 'Admin Layanan E-Absen')}</div>
+              ${c.jamLayanan ? `<div class="text-[11px] text-slate-500">${escapeHtml(c.jamLayanan)}</div>` : ''}
+              <div class="flex flex-wrap gap-2">
+                ${waUrl ? `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">WhatsApp: ${escapeHtml(c.whatsapp)} ↗</a>` : ''}
+                ${c.email ? `<a href="mailto:${escapeHtml(c.email)}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(c.email)}</a>` : ''}
+              </div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function populateAdminContactForm() {
+      const c = publicAdminContact || {};
+      const elNama = document.getElementById('admContactNama');
+      const elWa = document.getElementById('admContactWa');
+      const elEmail = document.getElementById('admContactEmail');
+      const elJam = document.getElementById('admContactJam');
+      if (elNama) elNama.value = c.namaAdmin || '';
+      if (elWa) elWa.value = c.whatsapp || '';
+      if (elEmail) elEmail.value = c.email || '';
+      if (elJam) elJam.value = c.jamLayanan || '';
+    }
+
+    function handleSaveAdminContact() {
+      const payload = {
+        namaAdmin: (document.getElementById('admContactNama').value || '').trim(),
+        whatsapp: (document.getElementById('admContactWa').value || '').trim(),
+        email: (document.getElementById('admContactEmail').value || '').trim(),
+        jamLayanan: (document.getElementById('admContactJam').value || '').trim()
+      };
+      if (!hasCloudBackend()) {
+        publicAdminContact = payload;
+        try { localStorage.setItem(LOCAL_STORAGE_PREFIX + '__ADMIN_CONTACT', JSON.stringify(payload)); } catch (e) {}
+        renderPublicAdminContact();
+        showToast('Kontak Admin berhasil disimpan (Mode Lokal).');
+        return;
+      }
+      const btn = document.getElementById('btnSaveAdmContact');
+      if (btn) btn.disabled = true;
+      callBackend(
+        'saveAdminContact',
+        [payload, unlockedAdminPin],
+        (res) => {
+          if (btn) btn.disabled = false;
+          if (res && res.adminContact) {
+            publicAdminContact = res.adminContact;
+          } else {
+            publicAdminContact = payload;
+          }
+          renderPublicAdminContact();
+          showToast('Kontak Hubungi Admin berhasil diperbarui!');
+        },
+        (err) => {
+          if (btn) btn.disabled = false;
+          showToast(cleanServerError(err), 'error');
+        }
+      );
+    }
+
+    /* ========================================================================
+     * PANEL ADMIN PEMBUAT (MASTER_TENANTS MANAGEMENT — ZERO PIN HISTORY)
      * ======================================================================== */
     function cleanServerError(err) {
       const msg = (err && err.message) ? err.message : String(err || 'Terjadi kesalahan.');
@@ -3497,6 +4026,10 @@
     }
 
     function openAdminModal() {
+      // Wajib selalu minta PIN baru setiap membuka modal (jangan pernah menyimpan sesi/riwayat PIN)
+      unlockedAdminPin = '';
+      clearAllAdminPinInputs();
+      initPinMaskInputs();
       document.getElementById('adminModal').classList.remove('hidden');
       document.getElementById('createdTenantResult').classList.add('hidden');
 
@@ -3504,16 +4037,9 @@
         document.getElementById('adminStepSetupPin').classList.add('hidden');
         document.getElementById('adminStepUnlock').classList.add('hidden');
         document.getElementById('adminStepDashboard').classList.remove('hidden');
+        populateAdminContactForm();
         renderAdminTenantsList();
         lucide.createIcons();
-        return;
-      }
-
-      if (unlockedAdminPin) {
-        document.getElementById('adminStepSetupPin').classList.add('hidden');
-        document.getElementById('adminStepUnlock').classList.add('hidden');
-        document.getElementById('adminStepDashboard').classList.remove('hidden');
-        refreshTenantsList();
         return;
       }
 
@@ -3525,12 +4051,22 @@
         'checkAdminStatus',
         [],
         (res) => {
+          if (res && res.adminContact) {
+            publicAdminContact = Object.assign({ namaAdmin: '', whatsapp: '', email: '', jamLayanan: '' }, res.adminContact);
+            renderPublicAdminContact();
+          }
           if (res && res.hasPin) {
             document.getElementById('adminStepUnlock').classList.remove('hidden');
-            setTimeout(() => document.getElementById('adminPinInput').focus(), 60);
+            setTimeout(() => {
+              const inp = document.getElementById('adminPinInput');
+              if (inp) { inp.value = ''; inp.focus(); }
+            }, 60);
           } else {
             document.getElementById('adminStepSetupPin').classList.remove('hidden');
-            setTimeout(() => document.getElementById('setupNewPin').focus(), 60);
+            setTimeout(() => {
+              const inp = document.getElementById('setupNewPin');
+              if (inp) { inp.value = ''; inp.focus(); }
+            }, 60);
           }
           lucide.createIcons();
         },
@@ -3542,12 +4078,14 @@
 
     function closeAdminModal() {
       unlockedAdminPin = '';
-      document.getElementById('adminPinInput').value = '';
+      adminTenantsCache = [];
+      clearAllAdminPinInputs();
+      document.getElementById('adminStepDashboard').classList.add('hidden');
       document.getElementById('adminModal').classList.add('hidden');
     }
 
     function handleSetupInitialPin(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const p1 = document.getElementById('setupNewPin').value.trim();
       const p2 = document.getElementById('setupConfirmPin').value.trim();
       if (p1.length < 4) {
@@ -3560,16 +4098,17 @@
       }
       const btn = document.getElementById('btnSetupPinSubmit');
       btn.disabled = true;
+      clearAllAdminPinInputs();
       callBackend(
         'setupInitialAdminPin',
         [p1],
         () => {
           btn.disabled = false;
           unlockedAdminPin = p1;
-          document.getElementById('setupNewPin').value = '';
-          document.getElementById('setupConfirmPin').value = '';
+          clearAllAdminPinInputs();
           document.getElementById('adminStepSetupPin').classList.add('hidden');
           document.getElementById('adminStepDashboard').classList.remove('hidden');
+          populateAdminContactForm();
           showToast('PIN Admin berhasil disimpan di ScriptProperties!');
           refreshTenantsList();
         },
@@ -3581,9 +4120,12 @@
     }
 
     function handleUnlockAdmin(e) {
-      e.preventDefault();
-      const pin = document.getElementById('adminPinInput').value.trim();
+      if (e && e.preventDefault) e.preventDefault();
+      const pinEl = document.getElementById('adminPinInput');
+      const pin = (pinEl.value || '').trim();
       if (!pin) return;
+      // Langsung bersihkan nilai di input DOM agar tidak pernah tertinggal di layar/riwayat
+      pinEl.value = '';
       const btn = document.getElementById('btnUnlockAdmin');
       btn.disabled = true;
       btn.textContent = 'Memeriksa...';
@@ -3592,9 +4134,15 @@
         [pin],
         (res) => {
           btn.disabled = false;
-          btn.textContent = 'Buka Panel Admin';
+          btn.textContent = 'Masuk Panel Admin';
           unlockedAdminPin = pin;
+          clearAllAdminPinInputs();
+          if (res && res.adminContact) {
+            publicAdminContact = Object.assign({ namaAdmin: '', whatsapp: '', email: '', jamLayanan: '' }, res.adminContact);
+            renderPublicAdminContact();
+          }
           adminTenantsCache = (res && res.tenants) ? res.tenants : [];
+          populateAdminContactForm();
           document.getElementById('adminStepUnlock').classList.add('hidden');
           document.getElementById('adminStepDashboard').classList.remove('hidden');
           renderAdminTenantsList();
@@ -3602,7 +4150,8 @@
         },
         (err) => {
           btn.disabled = false;
-          btn.textContent = 'Buka Panel Admin';
+          btn.textContent = 'Masuk Panel Admin';
+          clearAllAdminPinInputs();
           showToast(cleanServerError(err), 'error');
         }
       );
@@ -3708,23 +4257,28 @@
     }
 
     function handleChangeAdminPin(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       if (!hasCloudBackend()) {
         showToast('Ubah PIN hanya aktif saat terhubung ke server GAS.', 'warning');
         return;
       }
       const oldPin = document.getElementById('chgOldPin').value.trim();
       const newPin = document.getElementById('chgNewPin').value.trim();
+      if (newPin.length < 4) {
+        showToast('PIN Baru minimal 4 karakter.', 'warning');
+        return;
+      }
+      clearAllAdminPinInputs();
       callBackend(
         'changeAdminPin',
         [oldPin, newPin],
         () => {
           unlockedAdminPin = newPin;
-          document.getElementById('chgOldPin').value = '';
-          document.getElementById('chgNewPin').value = '';
+          clearAllAdminPinInputs();
           showToast('PIN Admin berhasil diperbarui!');
         },
         (err) => {
+          clearAllAdminPinInputs();
           showToast(cleanServerError(err), 'error');
         }
       );
@@ -3739,6 +4293,10 @@
         'listTenants',
         [unlockedAdminPin],
         (res) => {
+          if (res && res.adminContact) {
+            publicAdminContact = Object.assign({ namaAdmin: '', whatsapp: '', email: '', jamLayanan: '' }, res.adminContact);
+            renderPublicAdminContact();
+          }
           adminTenantsCache = (res && res.tenants) ? res.tenants : [];
           renderAdminTenantsList();
         },

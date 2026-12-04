@@ -46,6 +46,7 @@ const HEADERS = {
 };
 
 const ADMIN_PIN_PROP_KEY = 'ADMIN_PIN';
+const ADMIN_CONTACT_PROP_KEY = 'ADMIN_CONTACT_JSON';
 const CONFIG_CHUNK_SIZE = 45000;
 
 /**
@@ -73,6 +74,8 @@ function doPost(e) {
       checkAdminStatus: checkAdminStatus,
       setupInitialAdminPin: setupInitialAdminPin,
       changeAdminPin: changeAdminPin,
+      getPublicAdminContact: getPublicAdminContact,
+      saveAdminContact: saveAdminContact,
       createTenantAccount: createTenantAccount,
       registerExistingTenantSheet: registerExistingTenantSheet,
       listTenants: listTenants,
@@ -186,7 +189,46 @@ function ensureTenantSpreadsheetSchema_(tenantSs, removeDefaultSheet = false) {
 
 function checkAdminStatus() {
   const savedPin = PropertiesService.getScriptProperties().getProperty(ADMIN_PIN_PROP_KEY);
-  return { hasPin: Boolean(savedPin && String(savedPin).trim()) };
+  return {
+    hasPin: Boolean(savedPin && String(savedPin).trim()),
+    adminContact: getPublicAdminContact()
+  };
+}
+
+function getPublicAdminContact() {
+  const raw = PropertiesService.getScriptProperties().getProperty(ADMIN_CONTACT_PROP_KEY);
+  const base = {
+    namaAdmin: '',
+    whatsapp: '',
+    email: '',
+    jamLayanan: ''
+  };
+  if (!raw) return base;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      return {
+        namaAdmin: String(parsed.namaAdmin || '').trim(),
+        whatsapp: String(parsed.whatsapp || '').trim(),
+        email: String(parsed.email || '').trim(),
+        jamLayanan: String(parsed.jamLayanan || '').trim()
+      };
+    }
+  } catch (err) {}
+  return base;
+}
+
+function saveAdminContact(contactPayload, adminPin) {
+  verifyAdminPin_(adminPin);
+  const src = contactPayload || {};
+  const clean = {
+    namaAdmin: String(src.namaAdmin || '').trim(),
+    whatsapp: String(src.whatsapp || '').trim(),
+    email: String(src.email || '').trim(),
+    jamLayanan: String(src.jamLayanan || '').trim()
+  };
+  PropertiesService.getScriptProperties().setProperty(ADMIN_CONTACT_PROP_KEY, JSON.stringify(clean));
+  return { ok: true, adminContact: clean };
 }
 
 function setupInitialAdminPin(newPin) {
@@ -362,7 +404,7 @@ function listTenants(adminPin) {
       createdAt: formatDateTimeStr_(rows[i][4])
     });
   }
-  return { ok: true, tenants: tenants };
+  return { ok: true, tenants: tenants, adminContact: getPublicAdminContact() };
 }
 
 function toggleTenantStatus(kodeAkses, status, adminPin) {
@@ -551,6 +593,7 @@ function getInitialData(kodeAkses) {
         kodeAkses: tenant.kodeAkses,
         namaLabel: tenant.namaLabel
       },
+      adminContact: getPublicAdminContact(),
       config: config,
       kelasList: kelasList,
       siswaList: siswaList,

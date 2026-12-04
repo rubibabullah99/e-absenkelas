@@ -39,4 +39,9 @@ Aplikasi ini mengadopsi penuh standar PRD dan arsitektur *E-Absen Mata Pelajaran
   - Preset kertas presisi: **A4 Portrait**, **A4 Landscape**, **F4 Portrait (215 × 330 mm)**, dan **F4 Landscape (330 × 215 mm)**.
   - Dapat difilter untuk **Semua Mata Pelajaran** (kolom tanggal & pertemuan tidak dimunculkan, fokus pada rekap total H, S, I, A, % Hadir) maupun **Masing-Masing Mata Pelajaran** (kolom tanggal & pertemuan muncul lengkap dengan opsi bulanan `5 Pertemuan`, `4 Pertemuan`, atau `Aktual Saja`).
   - Kop sekolah 1 gambar, judul rekap, identitas kelas binaan, mata pelajaran, & guru kelas, tabel rekap, lampiran keterangan S & I, serta tanda tangan **Kepala Sekolah** dan **Guru Kelas**.
+- **Modul 06 — Kelola Admin & Bantuan Guru:**
+  - **Kelola Akun Guru & Logout:** Informasi Kode Akses aktif dan tombol **Logout Akun Guru**.
+  - **Login ke Akun Admin (Tanpa Riwayat Sandi):** Akses ke Panel Admin Pembuat dengan proteksi *zero password history / zero autofill* agar PIN Admin tidak pernah tersimpan di riwayat login browser.
+  - **Hubungi Admin:** Kartu kontak resmi Admin (WhatsApp klik langsung, Email, & Jam Layanan) yang dapat dikelola langsung dari Panel Admin (`ScriptProperties`).
+  - **Pedoman Penggunaan Guru & FAQ:** Panduan berurutan 6 langkah beserta daftar tanya-jawab interaktif untuk Guru Kelas.
 - **Backup, Restore & Reset:** Ekspor/impor `.json` lengkap serta reset aman ke kondisi kosong (0).
